@@ -6,6 +6,11 @@
 
 ## 未發布
 
+### clef-verify 0.4.0
+
+- `extractor` 新增 `clairic-flash`（9B），並改為預設。Cloudflare 在 11 月把 `clairic` 換成新的 27B 模型，原本預覽期間的 9B 模型改名為 `clairic-flash`；所以 0.3.0 的預設 `clairic` 現在會呼叫較大的模型，價格從每百萬 token $0.10 變成 $0.24，延遲也大約多一倍。改用 `clairic-flash` 就和 0.3.0 當初的費用和速度一樣。
+- 想用 27B 模型的話，把 `extractor` 設成 `clairic`；有明確設定 `clairic` 的人不受影響，會繼續用 27B。
+
 ### Repo
 
 - 移除 desktop-statusline。它靠桌面 app 對 mod 畫面的支援，桌面 app 更新後多次壞掉，而官方的更新說明找不到對應的改動，無法預先因應。已安裝的使用者請用 `/plugin uninstall desktop-statusline` 移除；之後 marketplace 不再提供這個 mod。

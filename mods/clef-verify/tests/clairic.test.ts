@@ -56,8 +56,8 @@ describe('the Clairic request', () => {
   })
 
   test('asks only for facts in the output', () => {
-    const body = JSON.parse(clairicBody(after))
-    expect(body.model).toBe('clairic')
+    const body = JSON.parse(clairicBody('clairic-flash', after))
+    expect(body.model).toBe('clairic-flash')
     expect(typeof body.state).toBe('string')
     expect(Object.keys(body.fields)).toEqual(['check_commands', 'passed_counts', 'failed_counts', 'failures'])
     expect(body.fields.failed_counts.type).toBe('list')

@@ -11,13 +11,17 @@ export function modelOf(value: unknown): ClefModel {
   return MODELS.find(model => model === value) ?? 'clef'
 }
 
-/** What reads the command output for Clef first: Clairic, or nothing. */
-export const EXTRACTORS = ['clairic', 'off'] as const
+/** The Clairic models on Workers AI; both take the same request and answer in the same shape. */
+export const CLAIRIC_MODELS = ['clairic-flash', 'clairic'] as const
+export type ClairicModel = (typeof CLAIRIC_MODELS)[number]
+
+/** What reads the command output for Clef first: a Clairic model, or nothing. */
+export const EXTRACTORS = [...CLAIRIC_MODELS, 'off'] as const
 export type Extractor = (typeof EXTRACTORS)[number]
 
-/** The extractor named in the settings, or `clairic` when it names none of `EXTRACTORS`. */
+/** The extractor named in the settings, or `clairic-flash` when it names none of `EXTRACTORS`. */
 export function extractorOf(value: unknown): Extractor {
-  return EXTRACTORS.find(extractor => extractor === value) ?? 'clairic'
+  return EXTRACTORS.find(extractor => extractor === value) ?? 'clairic-flash'
 }
 
 /** One thing Claude did during the turn: changed a file, or ran a command. */
@@ -137,7 +141,7 @@ const CONTEXT =
   'A coding agent is about to end its turn. `request` is what the developer asked for, `steps` are what the agent did since, in order (`changed` is a file it changed; `ran` is a shell command, with `failed` and the end of its output), and `final_message` is its reply. `extracted`, when present, holds what an extraction model read in the full output of the commands run after the last changed file: which were checks, the passed and failed test counts, the failures named, and the checks that exited with an error.'
 
 /** The Workers AI endpoint for `model` on `accountId`. */
-export function endpoint(accountId: string, model: ClefModel | 'clairic'): string {
+export function endpoint(accountId: string, model: ClefModel | ClairicModel): string {
   return `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/cloudflare/${model}`
 }
 

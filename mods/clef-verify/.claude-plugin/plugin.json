@@ -1,6 +1,6 @@
 {
   "name": "clef-verify",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Before Claude ends a turn that changed files, has Cloudflare's Clairic extraction model read the command output and the Clef decision model check that the work is shown to be done (tests run and passing where needed, claims backed by the steps, nothing asked for left undone), and sends Claude back if not.",
   "author": { "name": "williamchen0606" },
   "types": "./types/index.d.ts",
@@ -28,9 +28,9 @@
     "extractor": {
       "type": "string",
       "title": "Extraction model",
-      "description": "clairic: before Clef judges, Clairic reads the output of the commands run after the last change and extracts the check commands, test counts and failures, which Clef reads and the send-back quotes. off: Clef reads the output alone.",
-      "options": ["clairic", "off"],
-      "default": "clairic"
+      "description": "Before Clef judges, a Clairic model reads the output of the commands run after the last change and extracts the check commands, test counts and failures, which Clef reads and the send-back quotes: clairic-flash (9B, faster and cheaper) or clairic (27B). off: Clef reads the output alone.",
+      "options": ["clairic-flash", "clairic", "off"],
+      "default": "clairic-flash"
     },
     "threshold": {
       "type": "number",

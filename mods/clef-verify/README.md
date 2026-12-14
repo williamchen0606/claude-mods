@@ -38,7 +38,7 @@ clef-verify：結束前請先處理：
 | `accountId` | （空） | Cloudflare Account ID；沒填時讀環境變數 `CLOUDFLARE_ACCOUNT_ID` |
 | `apiToken` | （空） | Cloudflare API Token，存在系統的安全儲存區，不會寫進 settings.json；沒填時讀環境變數 `CLOUDFLARE_API_TOKEN` |
 | `model` | `clef` | 做判斷的 Clef 模型：`clef`（最準）、`clef-flash`（最快、最便宜）或 `clef-omni` |
-| `extractor` | `clairic` | `clairic`：Clef 判斷前，先由 Clairic 讀最後一次修改之後的指令輸出，抽出檢查指令、測試數和失敗項目交給 Clef，退回時附上依據。`off`：不用 Clairic，Clef 自己讀輸出的片段 |
+| `extractor` | `clairic-flash` | Clef 判斷前，先由 Clairic 讀最後一次修改之後的指令輸出，抽出檢查指令、測試數和失敗項目交給 Clef，退回時附上依據：`clairic-flash`（9B，較快、較便宜）或 `clairic`（27B）。`off`：不用 Clairic，Clef 自己讀輸出的片段 |
 | `threshold` | `0.7` | Clef 有多少把握（0 到 1）認為少了什麼，才把 Claude 退回 |
 | `maxRetries` | `2` | 你的每一則訊息最多退回幾次。用完後就讓 Claude 結束，並跳出通知告訴你 Clef 還覺得少了什麼 |
 
@@ -53,9 +53,10 @@ clef-verify：結束前請先處理：
 | `clef` | $0.24 | $0.001 到 $0.0017 | 最準，預設 |
 | `clef-flash` | $0.038 | 不到 $0.0003 | 最快、最便宜 |
 | `clef-omni` | $0.15 | $0.0006 到 $0.001 | 多模態；clef-verify 只送文字 |
-| `clairic`（抽取） | $0.10 | 最多約 $0.0005 | 只在最後一次修改之後有跑指令時呼叫 |
+| `clairic-flash`（抽取） | $0.10 | 最多約 $0.0005 | 預設；只在最後一次修改之後有跑指令時呼叫 |
+| `clairic`（抽取） | $0.24 | 最多約 $0.0012 | 較大的 27B 模型，延遲約是 `clairic-flash` 的兩倍 |
 
-用 Clairic 時，兩個模型是先後呼叫的（Clef 要等 Clairic 的結果），每輪結束時大約多等 0.5 秒。Clairic 還在 Cloudflare 的預覽階段，API 可能會變；它出錯或超過 3 秒沒回應時，Clef 照樣判斷，只是少了 Clairic 的事實和依據，狀態列會顯示「Clairic 未抽取」。
+用 Clairic 時，兩個模型是先後呼叫的（Clef 要等 Clairic 的結果），每輪結束時大約多等 0.2 秒（`clairic-flash`）到 0.4 秒（`clairic`）。Clairic 的輸出 token 不收費。`clairic-flash` 還在 Cloudflare 的預覽階段，API 可能會變；它出錯或超過 3 秒沒回應時，Clef 照樣判斷，只是少了 Clairic 的事實和依據，狀態列會顯示「Clairic 未抽取」。
 
 ## 運作方式
 
