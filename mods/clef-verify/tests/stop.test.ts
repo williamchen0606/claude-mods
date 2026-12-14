@@ -190,7 +190,7 @@ function both(on: On, clairic: string | null, clefText: string): Sent[] {
   const sent: Sent[] = []
   on('http.fetch', async (_$, e) => {
     sent.push(e)
-    if (e.url.endsWith('/clairic')) return clairic === null ? reply(500, '{}') : reply(200, clairic)
+    if (/\/clairic(-flash)?$/.test(e.url)) return clairic === null ? reply(500, '{}') : reply(200, clairic)
     return reply(200, clefText)
   })
   return sent
@@ -209,7 +209,7 @@ describe('Clairic, then Clef', () => {
     })
 
     const result = await $.classic.Stop(stop)
-    expect(sent.map(e => e.url.split('/').pop())).toEqual(['clairic', 'clef'])
+    expect(sent.map(e => e.url.split('/').pop())).toEqual(['clairic-flash', 'clef'])
 
     const read = JSON.parse(String(sent[0]?.init?.body))
     expect(read.state).toBe('$ npm test  (exited with an error)\nTests: 3 failed, 120 passed')
@@ -256,6 +256,17 @@ describe('Clairic, then Clef', () => {
 
     await $.classic.Stop(stop)
     expect(sent.map(e => e.url.split('/').pop())).toEqual(['clef'])
+  })
+
+  test('with the extractor set to clairic, the 27B model reads the output', { options: { extractor: 'clairic' } }, async ($, on) => {
+    mock.env(on, ENV)
+    mock.clock(on)
+    session(on, TESTED)
+    const sent = both(on, CLAIRIC_SAYS, clefSays({}))
+
+    await $.classic.Stop(stop)
+    expect(sent.map(e => e.url.split('/').pop())).toEqual(['clairic', 'clef'])
+    expect(JSON.parse(String(sent[0]?.init?.body)).model).toBe('clairic')
   })
 
   test('a turn with no command after the change asks Clairic nothing', async ($, on) => {

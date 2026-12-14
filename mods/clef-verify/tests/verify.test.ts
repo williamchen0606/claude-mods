@@ -90,6 +90,7 @@ describe('request', () => {
   })
 
   test('asks the six questions', () => {
+    expect(endpoint('abc', 'clairic-flash')).toBe('https://api.cloudflare.com/client/v4/accounts/abc/ai/run/@cf/cloudflare/clairic-flash')
     expect(endpoint('abc', 'clairic')).toBe('https://api.cloudflare.com/client/v4/accounts/abc/ai/run/@cf/cloudflare/clairic')
     expect(endpoint('abc', 'clef-flash')).toBe('https://api.cloudflare.com/client/v4/accounts/abc/ai/run/@cf/cloudflare/clef-flash')
     const body = JSON.parse(requestBody('clef', turn, 'done', {}))
@@ -98,12 +99,13 @@ describe('request', () => {
     for (const question of Object.values(body.questions) as { type: string }[]) expect(question.type).toBe('noul')
   })
 
-  test('reads the model and the extractor from the settings, falling back to clef and clairic', () => {
+  test('reads the model and the extractor from the settings, falling back to clef and clairic-flash', () => {
     expect(modelOf('clef-omni')).toBe('clef-omni')
     expect(modelOf('clairic')).toBe('clef')
     expect(modelOf(undefined)).toBe('clef')
     expect(extractorOf('off')).toBe('off')
-    expect(extractorOf(undefined)).toBe('clairic')
+    expect(extractorOf('clairic')).toBe('clairic')
+    expect(extractorOf(undefined)).toBe('clairic-flash')
   })
 
   test('hands Clef what Clairic extracted', () => {

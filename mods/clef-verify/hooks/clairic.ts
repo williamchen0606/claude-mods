@@ -1,6 +1,6 @@
 import { redact } from './redact'
 import { STEPS_OF_KIND, isRecord, tail, head } from './verify'
-import type { Step, Turn, Verdict } from './verify'
+import type { ClairicModel, Step, Turn, Verdict } from './verify'
 
 /**
  * The first stage: Clairic reads the output of the commands run after the
@@ -41,11 +41,11 @@ export function stateTextOf(commands: Command[]): string {
 /** The fields each request asks for, by id. */
 const F = { checks: 'check_commands', passed: 'passed_counts', failed: 'failed_counts', failures: 'failures' } as const
 
-/** The request body asking Clairic for the facts in the output of `commands`. */
-export function clairicBody(commands: Command[]): string {
+/** The request body asking `model` for the facts in the output of `commands`. */
+export function clairicBody(model: ClairicModel, commands: Command[]): string {
   const list = (items: 'text' | 'number', instructions: string) => ({ type: 'list', items, instructions })
   return JSON.stringify({
-    model: 'clairic',
+    model,
     state: stateTextOf(commands),
     fields: {
       [F.checks]: list('text', 'Commands (the lines starting with $) that run tests, a build, a linter or a type-check.'),

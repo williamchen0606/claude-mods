@@ -3,7 +3,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import { clairicBody, commandsAfter, evidenceOf, extractedOf, parseFacts } from './clairic'
 import type { Facts } from './clairic'
 import { blockOf, changedFiles, endpoint, errorOf, extractorOf, findingsOf, gaveUpToast, modelOf, parseVerdict, requestBody, statusOf, turnOf } from './verify'
-import type { ClefModel, Turn, Verdict, Where } from './verify'
+import type { ClairicModel, ClefModel, Turn, Verdict, Where } from './verify'
 
 /** How long Clef's judgment may take before the turn ends without one, in ms. */
 const TIMEOUT_MS = 5_000
@@ -34,7 +34,7 @@ async function attempt<T>(read: () => Promise<T>): Promise<T | undefined> {
 async function ask<T>(
   $: EngineInterface,
   creds: Credentials,
-  model: ClefModel | 'clairic',
+  model: ClefModel | ClairicModel,
   body: string,
   ms: number,
   parse: (text: string) => T | undefined,
@@ -59,11 +59,11 @@ async function ask<T>(
  * command, nothing to read. A failure leaves Clef to judge without the
  * facts, with the reason for the status line.
  */
-async function extract($: EngineInterface, creds: Credentials, turn: Turn): Promise<{ facts?: Facts; failed?: string }> {
+async function extract($: EngineInterface, creds: Credentials, model: ClairicModel, turn: Turn): Promise<{ facts?: Facts; failed?: string }> {
   const commands = commandsAfter(turn)
   if (!commands.length) return {}
   try {
-    return { facts: await ask($, creds, 'clairic', clairicBody(commands), EXTRACT_TIMEOUT_MS, text => parseFacts(text, commands)) }
+    return { facts: await ask($, creds, model, clairicBody(model, commands), EXTRACT_TIMEOUT_MS, text => parseFacts(text, commands)) }
   } catch (error) {
     return { failed: error instanceof Error ? error.message : String(error) }
   }
@@ -99,7 +99,7 @@ export const register: Register = (on, options) => {
     const finalMessage = e.last_assistant_message ?? messages.findLast(message => message.role === 'assistant' && message.text)?.text ?? ''
 
     const started = await $.clock.now()
-    const { facts, failed } = extractor === 'clairic' ? await extract($, creds, turn) : {}
+    const { facts, failed } = extractor !== 'off' ? await extract($, creds, extractor, turn) : {}
     const where: Where = { root, home }
     let verdict: Verdict
     try {
