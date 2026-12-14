@@ -10,7 +10,11 @@ import type { ClairicModel, Step, Turn, Verdict } from './verify'
  * decides nothing.
  */
 
-/** How much goes to Clairic, in characters. One pass holds 8,192 tokens, fields included. */
+/**
+ * How much goes to Clairic, in characters. Far below its 65,273-token input
+ * limit (a larger request is rejected, not truncated); the cap is for cost
+ * and latency, and the end of each output is where test summaries are.
+ */
 const STATE_CHARS = 16_000
 const COMMAND_CHARS = 300
 /** The end of each command's output: at most this, at least the floor. */
@@ -30,7 +34,7 @@ export function commandsAfter(turn: Turn): Command[] {
     .slice(-STEPS_OF_KIND)
 }
 
-/** The `state` sent to Clairic: each command after the last change with the end of its output, redacted and clipped to fit one pass. */
+/** The `state` sent to Clairic: each command after the last change with the end of its output, redacted and clipped to `STATE_CHARS`. */
 export function stateTextOf(commands: Command[]): string {
   const ran = (step: Command) => `$ ${redact(head(step.command, COMMAND_CHARS))}${step.failed ? '  (exited with an error)' : ''}`
   const room = STATE_CHARS - commands.reduce((sum, step) => sum + ran(step).length + 20, 0)
