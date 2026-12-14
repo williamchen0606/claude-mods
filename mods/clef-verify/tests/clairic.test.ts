@@ -39,7 +39,7 @@ describe('the Clairic request', () => {
     expect(state.length).toBeGreaterThan(2_000)
   })
 
-  test('shrinks the output to fit one pass', () => {
+  test('shrinks the output to fit STATE_CHARS', () => {
     const many: Turn = {
       request: 'r',
       steps: [{ kind: 'change', path: '/p/a.ts' }, ...Array.from({ length: 30 }, (_, i) => ({ kind: 'command' as const, command: `cmd ${i}`, failed: false, output: 'y'.repeat(5_000) }))],
