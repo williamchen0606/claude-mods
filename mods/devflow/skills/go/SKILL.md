@@ -43,7 +43,7 @@ Size decides which stages run. Estimate from the code, not from the wording of t
 | **M** | one module or feature slice, a new or changed interface, user-visible behaviour, a handful of scenarios | spec needs a file |
 | **L** | crosses modules or services, migrations, concurrency, security, anything with open design questions or more than one reasonable design | spec needs a file, a plan with slices, and probably checkpoints with the user |
 
-When in doubt between two sizes, pick the larger: the cost of an unneeded spec section is minutes, the cost of a missing one is a rewrite. And re-size when you learn something: an S that turns out to touch a shared type is an M. Stop, say so, and write the spec before continuing.
+When in doubt between two sizes, pick the smaller and re-size as soon as you learn something: an S that turns out to touch a shared type is an M. Stop, say so, and write the spec before continuing.
 
 ## 3. Compose the stages
 
@@ -87,7 +87,7 @@ p=$(git rev-parse --git-path info/exclude 2>/dev/null) && { mkdir -p "$(dirname 
 
 ## 4. How to behave while running
 
-- **Reversible work proceeds; irreversible work pauses.** Editing files, running tests, committing to a branch: go. Force pushes, deleting data, deploys, sending anything outside the repo, changing shared config: stop and ask, unless the user said "run until done" or "going to bed".
+- **Reversible work proceeds; irreversible work pauses.** Editing files, running tests, committing to a work branch: go. On the default branch, create a work branch before the first commit, unless the repo's rules say otherwise. Force pushes, deleting data, deploys, sending anything outside the repo, changing shared config: stop and ask, unless the user said "run until done" or "going to bed".
 - **A question you could answer by running something is not the user's to answer.** Behaviour, timing, output, whether a test separates: run the experiment (a short spike) and let the result decide. Ask only for product or preference calls no experiment can settle, and batch those into the spec's open questions.
 - **Do not block on the human for small decisions.** Record the open question and your assumption in the spec, proceed under the assumption, and surface the list at the next checkpoint. Stop only when different answers would lead to materially different work.
 - **Write durable state to files, not to the conversation.** The spec file is the memory. Anyone, including a fresh agent with none of this context, should be able to pick up the work from it.

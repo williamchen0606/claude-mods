@@ -41,7 +41,7 @@ Then compare against the plan: every scenario present, every open question eithe
 - **Dead code, leftover debug output, TODOs without an owner.**
 - **The non-goals.** Did the diff cross one? If yes, revert that part or get the spec changed first.
 
-For L work, or when the design was contested, also get a second reading from a fresh subagent (a different model if available) with the spec and the diff and the same question. Agreement between independent readers is high signal; disagreement is a finding to resolve, not to average.
+When the design was contested, or the user asks for it, also get a second reading from a fresh subagent (a different model if available) with the spec and the diff and the same question. Agreement between independent readers is high signal; disagreement is a finding to resolve, not to average.
 
 ## 4. Numbers
 
