@@ -6,6 +6,12 @@
 
 ## 未發布
 
+### devflow 0.4.0
+
+- 大小拿不定時改選較小的，做到一半發現比預期大再升級，避免小任務跑完整流程。
+- 在預設 branch 上工作時，第一次 commit 前會先開工作 branch；repo 有自己的規定時照 repo 的規定。
+- `prove` 不再對每個 L 工作都另開 subagent 複查，只在設計有爭議或使用者要求時才做。
+
 ### clef-verify 0.4.0
 
 - `extractor` 新增 `clairic-flash`（9B），並改為預設。Cloudflare 在 11 月把 `clairic` 換成新的 27B 模型，原本預覽期間的 9B 模型改名為 `clairic-flash`；所以 0.3.0 的預設 `clairic` 現在會呼叫較大的模型，價格從每百萬 token $0.10 變成 $0.24，延遲也大約多一倍。改用 `clairic-flash` 就和 0.3.0 當初的費用和速度一樣。
