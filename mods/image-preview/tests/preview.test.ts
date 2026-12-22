@@ -126,6 +126,7 @@ test('draws nothing of its own while no image is pasted', async ($, on) => {
       component: 'AbovePrompt',
       props: {
         hasSurvey: false,
+        isCollapsed: false,
         isWorking: false,
         maxRows: 20,
         bodyColumns: 80,
